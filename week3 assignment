@@ -3,23 +3,21 @@ import pandas as pd
 import matplotlib.pyplot as plt
 from datetime import datetime
 
-# Load dataset
+
 df = pd.read_csv("netflix.csv")
 
 print("\nFirst 5 rows:\n")
 print(df.head())
 
-# Basic info
+
 print("\nDataset shape:", df.shape)
 print("\nColumns:\n", df.columns)
 
-# Missing values
+
 print("\nMissing values:\n")
 print(df.isnull().sum())
 
-# -----------------------------------
-# Simple Cleaning
-# -----------------------------------
+
 
 df.drop_duplicates(inplace=True)
 
@@ -27,27 +25,20 @@ df["date_added"] = pd.to_datetime(df["date_added"], errors="coerce")
 
 current_year = datetime.now().year
 
-# -----------------------------------
-# Feature Engineering
-# -----------------------------------
 
-# 1. Content Age
+
+
 df["content_age"] = current_year - df["release_year"]
 
-# 2. Release Decade
+
 df["release_decade"] = (df["release_year"] // 10) * 10
 
-# 3. Year Added
+
 df["year_added"] = df["date_added"].dt.year
 
 print("\nNew Columns Added:")
 print(df[["content_age", "release_decade", "year_added"]].head())
 
-# -----------------------------------
-# Simple Analysis
-# -----------------------------------
-
-# Movies vs TV Shows
 print("\nMovies vs TV Shows:\n")
 print(df["type"].value_counts())
 
@@ -55,14 +46,14 @@ df["type"].value_counts().plot(kind="bar")
 plt.title("Movies vs TV Shows")
 plt.show()
 
-# Titles added per year
+
 df["year_added"].value_counts().sort_index().plot()
 plt.title("Titles Added Per Year")
 plt.xlabel("Year")
 plt.ylabel("Count")
 plt.show()
 
-# Movie / TV ratio per year
+
 ratio = df.groupby(["year_added","type"]).size().unstack()
 
 ratio["movie_tv_ratio"] = ratio["Movie"] / ratio["TV Show"]
@@ -74,7 +65,7 @@ ratio["movie_tv_ratio"].plot()
 plt.title("Movie / TV Ratio Over Years")
 plt.show()
 
-# Save cleaned file
+
 df.to_csv("netflix_cleaned.csv", index=False)
 
 print("\nCleaned file saved as netflix_cleaned.csv")
